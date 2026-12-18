@@ -1,1 +1,333 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>پنل مدیریت WireGuard4582</title>
+  <style>
+    :root {
+      --bg-grad: radial-gradient(circle at top right, #172554 0%, #070b14 55%);
+      --card: #111827; --card-2: #0f172a; --border: rgba(148,163,184,0.25);
+      --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8;
+      --ok: #22c55e; --warn: #f59e0b; --del: #ef4444;
+    }
+    body.theme-emerald { --bg-grad: radial-gradient(circle at top right, #064e3b 0%, #04110c 55%); --accent: #10b981; }
+    body.theme-purple  { --bg-grad: radial-gradient(circle at top right, #4c1d95 0%, #0c0714 55%); --accent: #a855f7; }
+    body.theme-light   { --bg-grad: linear-gradient(135deg, #e2e8f0 0%, #f8fafc 100%); --card: #fff; --card-2: #f1f5f9; --border: #cbd5e1; --text: #0f172a; --muted: #475569; --accent: #0284c7; }
+    * { box-sizing: border-box; font-family: Tahoma, sans-serif; }
+    body { margin: 0; min-height: 100vh; background: var(--bg-grad); color: var(--text); padding: 12px; }
+    .hidden { display: none !important; }
+    .container { max-width: 1080px; margin: 0 auto; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 15px; margin-bottom: 12px; }
+    .brand { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .brand h1, .brand h2 { margin: 0; font-size: 18px; color: var(--accent); }
+    .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: bold; background: rgba(56,189,248,0.15); color: var(--accent); }
+    .badge.active { background: rgba(34,197,94,0.18); color: var(--ok); }
+    .badge.off { background: rgba(239,68,68,0.18); color: var(--del); }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 4px; }
+    input, select, textarea { width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-size: 13px; }
+    textarea { min-height: 100px; direction: ltr; text-align: left; font-family: monospace; font-size: 12px; }
+    .btn { border: none; border-radius: 9px; padding: 9px 12px; font-size: 12px; font-weight: bold; cursor: pointer; background: var(--accent); color: #062033; }
+    .btn-sec { background: rgba(148,163,184,0.2); color: var(--text); border: 1px solid var(--border); }
+    .btn-ok { background: var(--ok); color: #052e16; }
+    .btn-warn { background: var(--warn); color: #451a03; }
+    .btn-del { background: var(--del); color: #fff; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .stat { background: var(--card-2); border: 1px solid var(--border); border-radius: 11px; padding: 11px; }
+    .stat .val { font-size: 18px; font-weight: bold; color: var(--accent); }
+    .stat .lbl { font-size: 11px; color: var(--muted); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .tab-btn { padding: 8px 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-size: 12px; font-weight: bold; cursor: pointer; }
+    .tab-btn.active { background: var(--accent); color: #062033; border-color: transparent; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 680px; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: right; }
+    .progress { height: 7px; border-radius: 99px; background: rgba(148,163,184,0.2); overflow: hidden; margin-top: 4px; }
+    .progress > div { height: 100%; background: var(--accent); }
+    .url-box { direction: ltr; text-align: left; word-break: break-all; background: var(--card-2); border: 1px solid var(--border); padding: 9px; border-radius: 9px; font-size: 11px; font-family: monospace; user-select: all; }
+    .toast { position: fixed; bottom: 16px; left: 16px; background: #0f172a; color: #fff; border: 1px solid var(--accent); padding: 9px 14px; border-radius: 9px; font-size: 12px; z-index: 9999; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; padding: 12px; z-index: 1000; }
+    .modal { width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto; }
+  </style>
+</head>
+<body>
 
+<div id="subPublicView" class="container hidden">
+  <div class="card">
+    <div class="brand">
+      <h2 id="pubSubTitle">اشتراک کانفیگ</h2>
+      <span class="badge active" id="pubSubStatus">فعال</span>
+    </div>
+    <div class="grid-4" id="pubSubStats" style="margin-top:10px;"></div>
+    <div class="progress" style="height:11px;margin-top:10px;"><div id="pubProgressBar" style="width:0%"></div></div>
+    <label>محتوای کانفیگ (.conf)</label>
+    <textarea id="pubConfText" readonly style="min-height:160px;"></textarea>
+    <div class="btn-row">
+      <button type="button" class="btn" onclick="WG.copy(document.getElementById('pubConfText').value,'کانفیگ کپی شد')">کپی کانفیگ</button>
+      <button type="button" class="btn btn-ok" onclick="WG.download(WG.pubName,'text',document.getElementById('pubConfText').value)">دانلود .conf</button>
+      <button type="button" class="btn btn-sec" onclick="location.href=location.href.split('#')[0]">بازگشت به پنل</button>
+    </div>
+  </div>
+</div>
+
+<div id="appView" class="container">
+  <div class="card">
+    <div class="brand">
+      <div>
+        <h1>پنل مدیریت WireGuard4582</h1>
+        <div style="font-size:12px;color:var(--muted);">کانال سازنده: <strong style="color:var(--accent)">WireGuard4582@</strong></div>
+      </div>
+      <button type="button" class="btn btn-sec" onclick="WG.tab('settings')">تم</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button type="button" class="tab-btn active" data-tab="dashboard" onclick="WG.tab('dashboard')">داشبورد</button>
+    <button type="button" class="tab-btn" data-tab="configs" onclick="WG.tab('configs')">کانفیگ‌ها</button>
+    <button type="button" class="tab-btn" data-tab="create" onclick="WG.tab('create')">ساخت کانفیگ</button>
+    <button type="button" class="tab-btn" data-tab="sub" onclick="WG.tab('sub')">لینک ساب</button>
+    <button type="button" class="tab-btn" data-tab="prompt" onclick="WG.tab('prompt')">پرامپت</button>
+    <button type="button" class="tab-btn" data-tab="settings" onclick="WG.tab('settings')">تم</button>
+  </div>
+
+  <div id="tab-dashboard" class="tab-pane">
+    <div class="grid-4" id="dashStats"></div>
+    <div class="card" style="margin-top:12px;">
+      <div class="grid-2" id="configCards"></div>
+    </div>
+  </div>
+
+  <div id="tab-configs" class="tab-pane hidden">
+    <div class="card">
+      <div class="brand" style="margin-bottom:8px;">
+        <h2 style="font-size:15px;">لیست کانفیگ‌ها</h2>
+        <input id="searchConfig" type="text" placeholder="جستجو..." oninput="WG.renderConfigs()" style="max-width:220px;" />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>اسم</th><th>سرور</th><th>سیم‌کارت</th><th>حجم</th><th>روز</th><th>کاربر</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+          <tbody id="configsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-create" class="tab-pane hidden">
+    <div class="card">
+      <h2 style="font-size:15px;margin-bottom:8px;">ساخت کانفیگ جدید</h2>
+      <div class="grid-2">
+        <div><label>اسم کانفیگ</label><input id="cName" type="text" placeholder="FAST_IR" /></div>
+        <div><label>سرور</label><select id="cServer"><option>تانل-مستقیم</option><option>تانل</option><option>مستقیم</option><option>اسپوف</option></select></div>
+        <div><label>سیم‌کارت</label><select id="cSim"><option>همه</option><option>همراه اول</option><option>ایرانسل</option><option>رایتل</option></select></div>
+        <div><label>حجم کل (GB)</label><input id="cVolume" type="number" value="100" /></div>
+        <div><label>مصرف‌شده (GB)</label><input id="cUsed" type="number" value="0" /></div>
+        <div><label>مدت (روز)</label><input id="cDays" type="number" value="60" /></div>
+        <div><label>کاربر</label><input id="cUsers" type="number" value="1000" /></div>
+        <div><label>وضعیت</label><select id="cStatus"><option value="active">فعال</option><option value="disabled">غیرفعال</option></select></div>
+      </div>
+      <label>محتوای کانفیگ (.conf)</label>
+      <textarea id="cBody" placeholder="[Interface]&#10;PrivateKey = ..."></textarea>
+      <div class="btn-row">
+        <button type="button" class="btn" onclick="WG.addConfig()">ذخیره کانفیگ</button>
+        <label class="btn btn-sec" style="margin:0;display:inline-flex;align-items:center;">
+          آپلود .conf
+          <input type="file" accept=".conf,.txt" class="hidden" onchange="WG.importFile(event)" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-sub" class="tab-pane hidden">
+    <div class="card">
+      <h2 style="font-size:15px;margin-bottom:8px;">لینک ساب</h2>
+      <div class="grid-2">
+        <div><label>کانفیگ</label><select id="subSelect" onchange="WG.buildSub()"></select></div>
+        <div><label>فرمت</label><select id="subMode" onchange="WG.buildSub()"><option value="raw">متن خام</option><option value="base64">Base64</option></select></div>
+      </div>
+      <label>لینک</label>
+      <div id="subUrlOut" class="url-box"></div>
+      <div class="btn-row">
+        <button type="button" class="btn" onclick="WG.copy(document.getElementById('subUrlOut').textContent,'لینک کپی شد')">کپی لینک</button>
+        <button type="button" class="btn btn-ok" onclick="WG.openSub()">باز کردن ساب</button>
+        <button type="button" class="btn btn-sec" onclick="WG.download('sub.txt','text',document.getElementById('subContentOut').value)">دانلود sub.txt</button>
+      </div>
+      <label>محتوا</label>
+      <textarea id="subContentOut" readonly></textarea>
+    </div>
+  </div>
+
+  <div id="tab-prompt" class="tab-pane hidden">
+    <div class="card">
+      <h2 style="font-size:15px;margin-bottom:8px;">پرامپت آماده</h2>
+      <textarea id="promptBox" style="min-height:150px;"></textarea>
+      <div class="btn-row">
+        <button type="button" class="btn" onclick="WG.savePrompt()">ذخیره</button>
+        <button type="button" class="btn btn-sec" onclick="WG.copy(document.getElementById('promptBox').value,'پرامپت کپی شد')">کپی</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-settings" class="tab-pane hidden">
+    <div class="card">
+      <h2 style="font-size:15px;margin-bottom:8px;">انتخاب تم</h2>
+      <div class="btn-row">
+        <button type="button" class="btn" onclick="WG.theme('default')">آبی تیره</button>
+        <button type="button" class="btn btn-ok" onclick="WG.theme('emerald')">سبز زمردی</button>
+        <button type="button" class="btn" style="background:#a855f7;color:#fff" onclick="WG.theme('purple')">بنفش</button>
+        <button type="button" class="btn btn-sec" onclick="WG.theme('light')">روشن</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="editModal" class="modal-bg hidden">
+  <div class="card modal">
+    <h2 style="font-size:15px;margin-bottom:8px;">ویرایش کانفیگ</h2>
+    <input type="hidden" id="eId" />
+    <div class="grid-2">
+      <div><label>اسم</label><input id="eName" type="text" /></div>
+      <div><label>سرور</label><select id="eServer"><option>تانل-مستقیم</option><option>تانل</option><option>مستقیم</option><option>اسپوف</option></select></div>
+      <div><label>سیم‌کارت</label><select id="eSim"><option>همه</option><option>همراه اول</option><option>ایرانسل</option><option>رایتل</option></select></div>
+      <div><label>حجم کل</label><input id="eVolume" type="number" /></div>
+      <div><label>مصرف</label><input id="eUsed" type="number" /></div>
+      <div><label>روز</label><input id="eDays" type="number" /></div>
+      <div><label>کاربر</label><input id="eUsers" type="number" /></div>
+      <div><label>وضعیت</label><select id="eStatus"><option value="active">فعال</option><option value="disabled">غیرفعال</option></select></div>
+    </div>
+    <label>محتوا</label>
+    <textarea id="eBody"></textarea>
+    <div class="btn-row">
+      <button type="button" class="btn" onclick="WG.saveEdit()">ذخیره</button>
+      <button type="button" class="btn btn-sec" onclick="WG.closeEdit()">انصراف</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+(function () {
+  var KEY = 'wg4582_panel_v9', mem = null, timer = null;
+  var DEF = {
+    theme: 'default',
+    prompt: 'کانفیگ WireGuard پایدار برای WireGuard4582@ بساز.',
+    configs: [
+      { id: 'c1', name: 'WireGuard4582_FAST.conf', server: 'تانل-مستقیم', sim: 'همه', volumeGb: 100, usedGb: 12, days: 60, users: 1000, status: 'active', body: '[Interface]\nPrivateKey = REPLACE_KEY\nAddress = 10.66.66.2/32\nDNS = 1.1.1.1\n\n[Peer]\nPublicKey = REPLACE_PUB\nEndpoint = 1.1.1.1:51820\nAllowedIPs = 0.0.0.0/0' }
+    ]
+  };
+  function load() {
+    try { var r = localStorage.getItem(KEY); if (r) return JSON.parse(r); } catch (e) {}
+    return mem ? JSON.parse(JSON.stringify(mem)) : JSON.parse(JSON.stringify(DEF));
+  }
+  var st = load();
+  function save() {
+    mem = JSON.parse(JSON.stringify(st));
+    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
+  }
+  function toast(m) {
+    var el = document.getElementById('toast');
+    el.textContent = m; el.classList.remove('hidden');
+    clearTimeout(timer); timer = setTimeout(function () { el.classList.add('hidden'); }, 2000);
+  }
+  function b64Enc(str) {
+    try { return btoa(unescape(encodeURIComponent(str))); } catch (e) { return ''; }
+  }
+  function b64Dec(str) {
+    try { return decodeURIComponent(escape(atob(str))); } catch (e) { return ''; }
+  }
+  function findCfg(id) {
+    for (var i = 0; i < st.configs.length; i++) if (st.configs[i].id === id) return st.configs[i];
+    return null;
+  }
+  var WG = window.WG = {
+    pubName: 'config.conf',
+    theme: function (t) {
+      document.body.className = t === 'default' ? '' : ('theme-' + t);
+      st.theme = t; save(); toast('تم تغییر کرد');
+    },
+    tab: function (name) {
+      document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === name); });
+      document.querySelectorAll('.tab-pane').forEach(function (p) { p.classList.add('hidden'); });
+      var pane = document.getElementById('tab-' + name);
+      if (pane) pane.classList.remove('hidden');
+      if (name === 'sub') WG.buildSub();
+    },
+    copy: function (txt, msg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function () { toast(msg || 'کپی شد'); }).catch(function () { fallbackCopy(txt, msg); });
+      } else fallbackCopy(txt, msg);
+    },
+    download: function (name, _t, txt) {
+      try {
+        var blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a'); a.href = url; a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        toast('دانلود شد');
+      } catch (e) { toast('دانلود ممکن نشد'); }
+    },
+    addConfig: function () {
+      var n = document.getElementById('cName').value.trim();
+      if (!n) return toast('اسم کانفیگ را وارد کنید');
+      if (!/\.conf$/i.test(n)) n += '.conf';
+      st.configs.unshift({
+        id: 'c' + Date.now(), name: n,
+        server: document.getElementById('cServer').value, sim: document.getElementById('cSim').value,
+        volumeGb: +document.getElementById('cVolume').value || 1, usedGb: +document.getElementById('cUsed').value || 0,
+        days: +document.getElementById('cDays').value || 1, users: +document.getElementById('cUsers').value || 1,
+        status: document.getElementById('cStatus').value, body: document.getElementById('cBody').value || '[Interface]'
+      });
+      save(); renderAll(); document.getElementById('cName').value = ''; toast('ذخیره شد'); WG.tab('configs');
+    },
+    importFile: function (e) {
+      var f = e.target.files && e.target.files[0]; if (!f) return;
+      var r = new FileReader();
+      r.onload = function () { document.getElementById('cName').value = f.name; document.getElementById('cBody').value = r.result; toast('فایل خوانده شد'); };
+      r.readAsText(f);
+    },
+    copyId: function (id) { var c = findCfg(id); if (c) WG.copy(c.body, c.name + ' کپی شد'); },
+    dlId: function (id) { var c = findCfg(id); if (c) WG.download(c.name, 'text', c.body); },
+    toggle: function (id) { var c = findCfg(id); if (!c) return; c.status = c.status === 'active' ? 'disabled' : 'active'; save(); renderAll(); toast('وضعیت تغییر کرد'); },
+    del: function (id) { st.configs = st.configs.filter(function (x) { return x.id !== id; }); save(); renderAll(); toast('حذف شد'); },
+    edit: function (id) {
+      var c = findCfg(id); if (!c) return;
+      ['eId','eName','eServer','eSim','eVolume','eUsed','eDays','eUsers','eStatus','eBody'].forEach(function (k) {
+        var map = {eId:'id',eName:'name',eServer:'server',eSim:'sim',eVolume:'volumeGb',eUsed:'usedGb',eDays:'days',eUsers:'users',eStatus:'status',eBody:'body'};
+        document.getElementById(k).value = c[map[k]];
+      });
+      document.getElementById('editModal').classList.remove('hidden');
+    },
+    closeEdit: function () { document.getElementById('editModal').classList.add('hidden'); },
+    saveEdit: function () {
+      var c = findCfg(document.getElementById('eId').value); if (!c) return;
+      c.name = document.getElementById('eName').value.trim() || c.name;
+      c.server = document.getElementById('eServer').value; c.sim = document.getElementById('eSim').value;
+      c.volumeGb = +document.getElementById('eVolume').value || 1; c.usedGb = +document.getElementById('eUsed').value || 0;
+      c.days = +document.getElementById('eDays').value || 1; c.users = +document.getElementById('eUsers').value || 1;
+      c.status = document.getElementById('eStatus').value; c.body = document.getElementById('eBody').value;
+      save(); renderAll(); WG.closeEdit(); toast('ویرایش شد');
+    },
+    renderConfigs: function () {
+      var q = (document.getElementById('searchConfig').value || '').toLowerCase();
+      var rows = st.configs.filter(function (c) { return (c.name + c.server + c.sim).toLowerCase().indexOf(q) !== -1; });
+      document.getElementById('configsTableBody').innerHTML = rows.map(function (c) {
+        return '<tr><td><b>' + c.name + '</b></td><td>' + c.server + '</td><td>' + c.sim + '</td><td>' + c.usedGb + '/' + c.volumeGb + 'GB</td><td>' + c.days + '</td><td>' + c.users + '</td>' +
+          '<td><span class="badge ' + (c.status === 'active' ? 'active' : 'off') + '">' + (c.status === 'active' ? 'فعال' : 'غیرفعال') + '</span></td>' +
+          '<td><div class="btn-row" style="margin:0">' +
+            '<button type="button" class="btn btn-sec" onclick="WG.edit(\'' + c.id + '\')">ویرایش</button>' +
+            '<button type="button" class="btn btn-ok" onclick="WG.dlId(\'' + c.id + '\')">دانلود</button>' +
+            '<button type="button" class="btn" onclick="WG.copyId(\'' + c.id + '\')">کپی</button>' +
+            '<button type="button" class="btn btn-warn" onclick="WG.toggle(\'' + c.id + '\')">تغییر</button>' +
+            '<button type="button" class="btn btn-del" onclick="WG.del(\'' + c.id + '\')">حذف</button>' +
+          '</div></td></tr>';
+      }).join('');
+    },
+    buildSub: function () {
+      var sel = document.getElementById('subSelect');
+      var v = sel.value || 'ALL';
+      var raw = '', payload;
+      if (v === 'ALL') {
+        var act = st.configs.filter(fu
